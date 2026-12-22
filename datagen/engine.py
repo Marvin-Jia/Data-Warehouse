@@ -225,9 +225,9 @@ def flush_day(conn, st: State, D: dt.date, final: bool = False):
                     " updated_at=%s WHERE id=%s", (ts, ts, rid))
 
     for _s, oid in pending.get('payment_refund', []):
-        cur.execute("UPDATE `sales`.`t_payment` SET pay_status=3, refund_time=%s,"
-                    " updated_at=%s WHERE order_id=%s AND pay_status=1",
-                    (st.today_str, st.today_str, oid))
+        cur.execute("UPDATE `sales`.`t_payment` SET pay_status=3, updated_at=%s"
+                    " WHERE order_id=%s AND pay_status=1",
+                    (st.today_str, oid))
 
     st.rows_written += gen_sales.flush_member_updates(conn, st) or 0
 
@@ -677,7 +677,7 @@ def main(argv=None):
             print('--- 最近跑批记录 ---')
             for r in db.query(conn,
                               'SELECT id, run_date, mode, status, rows_written,'
-                              ' started_at, finished_at, error_message'
+                              ' started_at, finished_at, message'
                               ' FROM sales.t_datagen_log ORDER BY id DESC LIMIT 10'):
                 print(r)
             print('--- 四库容量 ---')

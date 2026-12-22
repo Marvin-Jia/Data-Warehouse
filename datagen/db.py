@@ -61,8 +61,14 @@ def apply_schema(conn, schema_path):
             buf = []
     cur = conn.cursor()
     for st in stmts:
-        cur.execute(st)
+        try:
+            cur.execute(st)
+        except pymysql.err.OperationalError as ex:
+            if ex.args[0] in (1007, 1050):   # db/table 已存在——幂等跳过
+                continue
+            raise
     conn.commit()
+    cur.close()
     return len(stmts)
 
 
