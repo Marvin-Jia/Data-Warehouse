@@ -334,6 +334,7 @@ def run_init(conn, force: bool = False, apply_schema: bool = True, verbose: bool
     db.log_start(conn, config.HISTORY_END, 'init')
     st = State()
     st.mode = 'init'
+    st.ids = util.IdSeq(loader=lambda p, d: db.last_seq_of_day(conn, p, d))
     t0 = time.time()
     try:
         m = gen_master.gen_master(conn, verbose)
@@ -626,6 +627,7 @@ def run_daily(conn, D: dt.date = None, verbose: bool = True):
         return
     db.log_start(conn, D, 'daily')
     st = State()
+    st.ids = util.IdSeq(loader=lambda p, d: db.last_seq_of_day(conn, p, d))
     fin = Finance(st)
     try:
         mgen = _load_state(conn, st, fin, D)

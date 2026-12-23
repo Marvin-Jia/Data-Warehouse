@@ -68,13 +68,21 @@ def fmt(dt: datetime):
 
 # ---------------------------------------------------------------- 单号
 class IdSeq:
-    """业务单号: 前缀 + yyyyMMdd + 6位序列。按 (前缀, 日) 独立计数。"""
+    """业务单号: 前缀 + yyyyMMdd + 6位序列。按 (前缀, 日) 独立计数。
 
-    def __init__(self):
+    loader: 可选回调 (prefix, date) -> int。懒加载：首次遇到未预载的
+    (前缀, 业务日) 键时现场回读 DB 最大序列——修复 daily 独立进程中
+    ship_dt/sign_dt 等业务日早于跑批日导致的续号缺口（单号冲突）。
+    """
+
+    def __init__(self, loader=None):
         self._c = {}
+        self._loader = loader
 
     def next(self, prefix: str, d: date) -> str:
         key = (prefix, d)
+        if key not in self._c and self._loader is not None:
+            self._c[key] = self._loader(prefix, d)
         self._c[key] = self._c.get(key, 0) + 1
         return f"{prefix}{d.strftime('%Y%m%d')}{self._c[key]:06d}"
 

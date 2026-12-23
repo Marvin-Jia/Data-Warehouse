@@ -166,6 +166,7 @@ def last_seq_of_day(conn, prefix: str, d: dt.date) -> int:
              'RF': ('sales', 't_refund', 'refund_no'),
              'SH': ('logistics', 't_shipment', 'shipment_no'),
              'EX': ('finance', 't_expense_claim', 'claim_no'),
+             'ST': ('finance', 't_settlement', 'settle_no'),
              'PO': ('logistics', 't_inventory_txn', 'ref_order_no'),
              'TR': ('logistics', 't_inventory_txn', 'ref_order_no')}[prefix]
     schema, tbl, col = table
