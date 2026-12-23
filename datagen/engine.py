@@ -507,6 +507,7 @@ def _load_state(conn, st: State, fin: Finance, D: dt.date):
              'carrier': util.weighted(rng_o, config.CARRIER_W),
              'refunded_items': {row[0] for row in it_rows if row[7] == 3},
              'all_paid_refund': False,
+             'pay_chan': pay_chan.get(oid),   # 修复：恢复单缺 pay_chan 致 _finish_refund KeyError
              'finish_dt': r[18]}
         if status == 0:
             o['cancel_due'] = o['odt'] + dt.timedelta(hours=config.PAY_WINDOW_H)
